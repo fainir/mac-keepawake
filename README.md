@@ -50,7 +50,7 @@ In a second terminal, start the hold for that PID.
 
 Run `pmset -g assertions` in another terminal and look for the new `caffeinate` entry with `PreventUserIdleSystemSleep`. The hold ends when the watched process exits or you press Ctrl+C in the hold terminal. Repeat the assertion check to confirm that entry cleared. The display and lid retain their usual sleep behavior.
 
-For SSH or screen sharing with the lid closed, review the [system changes](#what-it-changes-on-your-mac) and [uninstall steps](#uninstall) before choosing the setup below.
+For SSH or screen sharing with the lid closed, review the [system changes](#what-it-changes-on-your-mac) and [uninstall steps](#uninstall) before choosing the setup below. Use the [job-end checklist](#check-a-job-and-restore-sleep) with your first complete job.
 
 ## What it changes on your Mac
 
@@ -131,6 +131,24 @@ cat /tmp/lid-brightness.log       # lid open/close + brightness restore
 ```
 
 The logs have one line per event, e.g. `AC -> disablesleep 1 (awake, lid open/closed)` or `lid CLOSED  -> saved 0.6000, dimmed to 0`.
+
+### Check a job and restore sleep
+
+With mac-keepawake already installed, pick a job whose result you can check after reopening
+the lid. Keep the Mac on a ventilated surface. On AC the daemon keeps it awake, including
+while the lid is closed. Review the [lock behavior](#what-it-changes-on-your-mac) first.
+
+- Before the job, note the active power source with `pmset -g ps`. Use
+  `pmset -g | grep SleepDisabled` to check sleep state.
+- Reopen the lid and confirm the job finished and the display brightness returned.
+- On battery, stop the foreground `keepawake` command with **Ctrl+C** and check for
+  `SleepDisabled 0`. On AC, the installed daemon continues holding sleep. Follow
+  [Uninstall](#uninstall) if you want to restore the usual macOS settings.
+
+Try the same checks on your next long job. If you [report what
+happened](https://github.com/fainir/mac-keepawake/issues/new), share the Mac model, macOS
+version, power source, whether the job finished and whether sleep resumed when expected.
+Use the same report for a later job and omit log contents.
 
 ## Uninstall
 
