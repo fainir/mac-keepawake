@@ -5,7 +5,7 @@
 
 Keep your Mac fully awake - **even with the lid closed** - and dim the backlight while it's shut. For people who drive a MacBook remotely (SSH, screen sharing, Claude Code Remote Control) with the lid down.
 
-macOS can put a MacBook to sleep when the lid closes. For a long command with the lid open, start with the [idle-sleep check](#keep-a-long-agent-run-awake). For remote work with the lid closed, mac-keepawake changes system sleep settings with a few shell scripts, a tiny C helper and two `launchd` jobs:
+macOS can put a MacBook to sleep when the lid closes. For a build with the lid open, start with the [one-build example](#stay-awake-during-one-build). For remote work with the lid closed, mac-keepawake changes system sleep settings with a few shell scripts, a tiny C helper and two `launchd` jobs:
 
 - **On AC power:** stays awake automatically, lid open or closed. No commands.
 - **On battery:** run `keepawake` to stay awake (Ctrl+C to stop). It keeps going if you unplug while it runs.
@@ -33,6 +33,16 @@ pmset -g assertions | grep -F PreventUserIdleSystemSleep
 ```
 
 Look for a `caffeinate` entry during the command. That entry disappears when the command exits. The display can still sleep, and closing the lid can still put the Mac to sleep. [Apple's idle-sleep assertion](https://developer.apple.com/documentation/iokit/kiopmassertiontypepreventuseridlesystemsleep).
+
+### Stay awake during one build
+
+With the lid open, run this from the folder containing your Makefile.
+
+```sh
+/usr/bin/caffeinate -i make
+```
+
+For a JavaScript project, use `/usr/bin/caffeinate -i npm run build` if your project has a build script. Read the build result in the same terminal. Run the assertion check above from a second terminal during the build and again when it ends. The entry for this build clears when the command exits, including after a compiler error.
 
 ### Keep a running command awake
 
