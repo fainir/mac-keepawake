@@ -3,9 +3,16 @@
 [![CI](https://github.com/fainir/mac-keepawake/actions/workflows/ci.yml/badge.svg)](https://github.com/fainir/mac-keepawake/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Keep your Mac fully awake - **even with the lid closed** - and dim the backlight while it's shut. For people who drive a MacBook remotely (SSH, screen sharing, Claude Code Remote Control) with the lid down.
+**Keep your MacBook awake with the lid closed.** Free and open source, for people who leave a job, an SSH session, screen sharing or a coding agent running and shut the lid.
 
-macOS can put a MacBook to sleep when the lid closes. For a build with the lid open, start with the [one-build example](#stay-awake-during-one-build). For remote work with the lid closed, mac-keepawake changes system sleep settings with a few shell scripts, a tiny C helper and two `launchd` jobs:
+**Before you run this:** while plugged in, your Mac never sleeps or locks itself, even with the lid closed. Don't put it in a bag while it charges or while `keepawake` runs. The installer asks for your password to add two background services, and it lets your user turn sleep on and off without a password. [Everything it changes](#what-it-changes-on-your-mac).
+
+```bash
+brew install fainir/tap/mac-keepawake
+mac-keepawake-install      # once; asks for your password
+```
+
+Plug in, close the lid, and it keeps running. `mac-keepawake-uninstall` puts your settings back. [Requirements and other ways to install](#install).
 
 - **On AC power:** stays awake automatically, lid open or closed. No commands.
 - **On battery:** run `keepawake` to stay awake (Ctrl+C to stop). It keeps going if you unplug while it runs.
@@ -16,55 +23,17 @@ macOS can put a MacBook to sleep when the lid closes. For a build with the lid o
 
 > The backlight dimming is a *physical* effect (the framebuffer keeps rendering), so it can't be screen-recorded - this terminal demo shows the controls and live output instead.
 
-## Keep a long agent run awake
+## Do you need this?
 
-For Mistral Vibe CLI 3.1.4 and later, add `keep_awake = true` at the top level of your Vibe `config.toml`. It holds off idle sleep during a turn, including while Vibe waits for your answer. [Vibe 3.1.4 release](https://github.com/mistralai/mistral-vibe/releases/tag/v3.1.4) · [Vibe configuration](https://docs.mistral.ai/vibe/code/cli/configuration).
-
-For an older Vibe release or another long command with the lid open, macOS can hold idle sleep for the life of that command.
-
-```sh
-caffeinate -i vibe
-```
-
-To try the hold for ten seconds, run `caffeinate -i /bin/sleep 10`. In another Terminal, run this check while the command is active and again after it exits.
-
-```sh
-pmset -g assertions | grep -F PreventUserIdleSystemSleep
-```
-
-Look for a `caffeinate` entry during the command. That entry disappears when the command exits. The display can still sleep, and closing the lid can still put the Mac to sleep. [Apple's idle-sleep assertion](https://developer.apple.com/documentation/iokit/kiopmassertiontypepreventuseridlesystemsleep).
-
-### Stay awake during one build
-
-With the lid open, run this from the folder containing your Makefile.
-
-```sh
-/usr/bin/caffeinate -i make
-```
-
-For a JavaScript project, use `/usr/bin/caffeinate -i npm run build` if your project has a build script. Read the build result in the same terminal. Run the assertion check above from a second terminal during the build and again when it ends. The entry for this build clears when the command exits, including after a compiler error.
-
-### Keep a running command awake
-
-If your agent or build is already running, find the process by name in Activity Monitor and read its PID column. Replace the example PID below with that number. Check the command name before starting the hold.
-
-```sh
-ps -p 12345 -o pid=,comm=
-```
-
-In a second terminal, start the hold for that PID.
-
-```sh
-/usr/bin/caffeinate -i -w 12345
-```
-
-Run `pmset -g assertions` in another terminal and look for the new `caffeinate` entry with `PreventUserIdleSystemSleep`. The hold ends when the watched process exits or you press Ctrl+C in the hold terminal. Repeat the assertion check to confirm that entry cleared. The display and lid retain their usual sleep behavior.
-
-For SSH or screen sharing with the lid closed, review the [system changes](#what-it-changes-on-your-mac) and [uninstall steps](#uninstall) before choosing the setup below. Use the [job-end checklist](#check-a-job-and-restore-sleep) with your first complete job.
+| You want | Use |
+|---|---|
+| The Mac awake while one command runs, lid open | `caffeinate -i <command>`, already on your Mac ([examples](#keep-a-long-agent-run-awake)) |
+| The Mac awake with the lid closed, from the terminal | mac-keepawake |
+| A switch in the menu bar | an app such as [Amphetamine](https://apps.apple.com/app/amphetamine/id937984704) or [Sleepless](https://github.com/Aboudjem/Sleepless) |
 
 ## What it changes on your Mac
 
-Read this before installing. Everything here is undone by `./uninstall.sh`.
+Read this before installing. Uninstalling undoes all of it.
 
 | Change | Where | What `uninstall.sh` does |
 |--------|-------|--------------------------|
@@ -84,13 +53,24 @@ Things to know:
 - **No auto-lock on AC:** with display sleep and the screen saver off, the Mac never locks itself while plugged in. Anyone who opens the lid gets your desktop. Lock it yourself (Ctrl+Cmd+Q) when you walk away from it in public.
 - **Root access:** the installer uses `sudo` once; afterwards only `pmset -a disablesleep 0|1` can run without a password.
 
-## Requirements
+## Install
+
+You need:
 
 - macOS 11+ (built and tested on Apple Silicon / M1; Intel Macs should work but are untested)
 - Xcode Command Line Tools, to compile the small brightness helper: `xcode-select --install`
 - An admin account (the installer uses `sudo`)
 
-## Install
+With Homebrew:
+
+```bash
+brew install fainir/tap/mac-keepawake
+mac-keepawake-install
+```
+
+Homebrew only copies the files; the second command does the setup. If Homebrew says it does not trust the tap, run `brew trust --tap fainir/tap` and repeat the first line.
+
+Or from the source:
 
 ```bash
 git clone https://github.com/fainir/mac-keepawake.git
@@ -99,16 +79,6 @@ cd mac-keepawake
 ```
 
 Run it as your normal user - it asks for your password when it needs root. It's active immediately and after every reboot/login, and it's safe to re-run (e.g. after pulling an update). Installing over SSH while nobody is logged in to the desktop works too; the brightness agent then starts at your next login.
-
-
-Or with Homebrew (same installer, run once after `brew install`):
-
-```bash
-brew install fainir/tap/mac-keepawake
-mac-keepawake-install
-```
-
-Undo with `mac-keepawake-uninstall`.
 
 ## Usage
 
@@ -160,10 +130,59 @@ happened](https://github.com/fainir/mac-keepawake/issues/new), share the Mac mod
 version, power source, whether the job finished and whether sleep resumed when expected.
 Use the same report for a later job and omit log contents.
 
+## Keep a long agent run awake
+
+With the lid open you do not need mac-keepawake: macOS has a command for this.
+
+For Mistral Vibe CLI 3.1.4 and later, add `keep_awake = true` at the top level of your Vibe `config.toml`. It holds off idle sleep during a turn, including while Vibe waits for your answer. [Vibe 3.1.4 release](https://github.com/mistralai/mistral-vibe/releases/tag/v3.1.4) · [Vibe configuration](https://docs.mistral.ai/vibe/code/cli/configuration).
+
+For an older Vibe release or another long command with the lid open, macOS can hold idle sleep for the life of that command.
+
+```sh
+caffeinate -i vibe
+```
+
+To try the hold for ten seconds, run `caffeinate -i /bin/sleep 10`. In another Terminal, run this check while the command is active and again after it exits.
+
+```sh
+pmset -g assertions | grep -F PreventUserIdleSystemSleep
+```
+
+Look for a `caffeinate` entry during the command. That entry disappears when the command exits. The display can still sleep, and closing the lid can still put the Mac to sleep. [Apple's idle-sleep assertion](https://developer.apple.com/documentation/iokit/kiopmassertiontypepreventuseridlesystemsleep).
+
+### Stay awake during one build
+
+With the lid open, run this from the folder containing your Makefile.
+
+```sh
+/usr/bin/caffeinate -i make
+```
+
+For a JavaScript project, use `/usr/bin/caffeinate -i npm run build` if your project has a build script. Read the build result in the same terminal. Run the assertion check above from a second terminal during the build and again when it ends. The entry for this build clears when the command exits, including after a compiler error.
+
+### Keep a running command awake
+
+If your agent or build is already running, find the process by name in Activity Monitor and read its PID column. Replace the example PID below with that number. Check the command name before starting the hold.
+
+```sh
+ps -p 12345 -o pid=,comm=
+```
+
+In a second terminal, start the hold for that PID.
+
+```sh
+/usr/bin/caffeinate -i -w 12345
+```
+
+Run `pmset -g assertions` in another terminal and look for the new `caffeinate` entry with `PreventUserIdleSystemSleep`. The hold ends when the watched process exits or you press Ctrl+C in the hold terminal. Repeat the assertion check to confirm that entry cleared. The display and lid retain their usual sleep behavior.
+
+For SSH or screen sharing with the lid closed, review the [system changes](#what-it-changes-on-your-mac) and [uninstall steps](#uninstall), then [install mac-keepawake](#install). Use the [job-end checklist](#check-a-job-and-restore-sleep) with your first complete job.
+
 ## Uninstall
 
 ```bash
-./uninstall.sh
+mac-keepawake-uninstall    # installed with Homebrew; then: brew uninstall mac-keepawake
+./uninstall.sh             # installed from the source
 ```
 
 Stops everything, removes every file listed above, and puts sleep, display sleep and the screen saver back the way they were before you installed. It's safe to run more than once.
