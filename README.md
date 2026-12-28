@@ -5,12 +5,14 @@
 
 **Keep your MacBook awake with the lid closed.** Free and open source, for people who leave a job, an SSH session, screen sharing or a coding agent running and shut the lid.
 
+**Before you run this:** while plugged in, your Mac never sleeps or locks itself, even with the lid closed. Don't put it in a bag while it charges or while `keepawake` runs. The installer asks for your password to add two background services, and it lets your user turn sleep on and off without a password. [Everything it changes](#what-it-changes-on-your-mac).
+
 ```bash
 brew install fainir/tap/mac-keepawake
 mac-keepawake-install      # once; asks for your password
 ```
 
-Plug in, close the lid, and it keeps running. `mac-keepawake-uninstall` puts your settings back. While it is plugged in, your Mac no longer locks itself: read [what it changes](#what-it-changes-on-your-mac) first. [Requirements and other ways to install](#install).
+Plug in, close the lid, and it keeps running. `mac-keepawake-uninstall` puts your settings back. [Requirements and other ways to install](#install).
 
 - **On AC power:** stays awake automatically, lid open or closed. No commands.
 - **On battery:** run `keepawake` to stay awake (Ctrl+C to stop). It keeps going if you unplug while it runs.
@@ -174,7 +176,7 @@ In a second terminal, start the hold for that PID.
 
 Run `pmset -g assertions` in another terminal and look for the new `caffeinate` entry with `PreventUserIdleSystemSleep`. The hold ends when the watched process exits or you press Ctrl+C in the hold terminal. Repeat the assertion check to confirm that entry cleared. The display and lid retain their usual sleep behavior.
 
-For SSH or screen sharing with the lid closed, review the [system changes](#what-it-changes-on-your-mac) and [uninstall steps](#uninstall) before choosing the setup below. Use the [job-end checklist](#check-a-job-and-restore-sleep) with your first complete job.
+For SSH or screen sharing with the lid closed, review the [system changes](#what-it-changes-on-your-mac) and [uninstall steps](#uninstall), then [install mac-keepawake](#install). Use the [job-end checklist](#check-a-job-and-restore-sleep) with your first complete job.
 
 ## Uninstall
 
