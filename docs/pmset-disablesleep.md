@@ -18,7 +18,7 @@ pmset -g | grep SleepDisabled     # 1 = the Mac does not sleep, 0 = normal
 - **The screen is a separate thing.** The display still goes dark and locks after its usual time. `sudo pmset -c displaysleep 0` changes that while the Mac is plugged in.
 - **On battery it keeps draining,** lid closed or not. Plug in for a long job.
 - **Heat.** A closed Mac that works gets warm. Leave it on a desk, never in a bag.
-- **Check it again after a restart.** It does not reliably survive one.
+- **Check it again after a restart.** Apple does not say anywhere whether it survives one.
 - **It is not in the manual.** `man pmset` does not mention `disablesleep` (looked up on macOS 27.3), so Apple can change it without notice.
 
 ## Does `caffeinate` keep a Mac awake with the lid closed?
