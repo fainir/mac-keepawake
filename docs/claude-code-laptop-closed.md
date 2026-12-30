@@ -3,7 +3,7 @@
 **Short answer:** closing the lid puts a laptop to sleep, and Claude Code stops with it until you open the lid again. To let it go on, do one of these:
 
 1. Keep the Mac awake with the lid closed: [mac-keepawake](../README.md) does it by itself, `sudo pmset -a disablesleep 1` does it by hand.
-2. Connect an external display, a keyboard and a mouse.
+2. Connect the charger, an external display, a keyboard and a mouse.
 3. Run the work somewhere else: in the cloud with `claude --cloud "your task"`, or on a server.
 
 `caffeinate` and the **Keep computer awake** switch in the Claude desktop app do not help with a closed lid. They stop the sleep that comes from being idle, not the sleep that comes from closing the lid.
@@ -16,7 +16,7 @@ All of this is true for Codex, a build, a download or any other long job as well
 |---|---|---|---|
 | `caffeinate -i claude` | No | Your own files and logins | A long run with the lid open |
 | **Keep computer awake** in the Claude desktop app | [No](https://code.claude.com/docs/en/desktop-scheduled-tasks) | Your own files and logins | The desktop app and its scheduled tasks, lid open |
-| External display, keyboard and mouse | [Yes](https://support.apple.com/guide/macbook-pro/connect-an-external-display-apd8cdd74f57/mac) | Your own files and logins | Working at a desk |
+| Charger, external display, keyboard and mouse | [Yes](https://support.apple.com/en-us/102501) | Your own files and logins | Working at a desk |
 | mac-keepawake | Yes: by itself on power, with one command on battery | Your own files and logins | Closing the lid and walking away, or steering from a phone |
 | `claude --cloud "your task"` | [Yes, the laptop can be off](https://code.claude.com/docs/en/claude-code-on-the-web) | A copy of your repository, so push first | A task that needs only the code |
 | Claude Code in `tmux` on a server | Yes, the laptop can be off | What is on the server | Jobs you run again and again |
