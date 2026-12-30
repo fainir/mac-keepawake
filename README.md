@@ -3,7 +3,7 @@
 [![CI](https://github.com/fainir/mac-keepawake/actions/workflows/ci.yml/badge.svg)](https://github.com/fainir/mac-keepawake/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**Keep your MacBook awake with the lid closed.** Free and open source, for people who leave a job, an SSH session, screen sharing or a coding agent running and shut the lid.
+**Keep your MacBook awake with the lid closed, no external monitor needed.** Free and open source, for people who leave Claude Code, a build, an SSH session or screen sharing running and shut the lid.
 
 **Before you run this:** while plugged in, your Mac never sleeps or locks itself, even with the lid closed. Don't put it in a bag while it charges or while `keepawake` runs. The installer asks for your password to add two background services, and it lets your user turn sleep on and off without a password. [Everything it changes](#what-it-changes-on-your-mac).
 
@@ -29,6 +29,8 @@ Plug in, close the lid, and it keeps running. `mac-keepawake-uninstall` puts you
 |---|---|
 | The Mac awake while one command runs, lid open | `caffeinate -i <command>`, already on your Mac ([examples](#keep-a-long-agent-run-awake)) |
 | The Mac awake with the lid closed, from the terminal | mac-keepawake |
+| Claude Code or Codex to go on with the laptop closed | mac-keepawake, or a cloud session ([all ways compared](docs/claude-code-laptop-closed.md)) |
+| The lid setting once, by hand | `sudo pmset -a disablesleep 1` ([what it does and how to undo it](docs/pmset-disablesleep.md)) |
 | A switch in the menu bar | an app such as [Amphetamine](https://apps.apple.com/app/amphetamine/id937984704) or [Sleepless](https://github.com/Aboudjem/Sleepless) |
 
 ## What it changes on your Mac
@@ -129,6 +131,14 @@ Try the same checks on your next long job. If you [report what
 happened](https://github.com/fainir/mac-keepawake/issues/new), share the Mac model, macOS
 version, power source, whether the job finished and whether sleep resumed when expected.
 Use the same report for a later job and omit log contents.
+
+## Keep Claude Code running with the laptop closed
+
+Closing the lid puts the Mac to sleep, and Claude Code, Codex or any other job stops with it. `caffeinate` and the "Keep computer awake" switch in the Claude app do not change that: they stop idle sleep only.
+
+With mac-keepawake installed, plug in, start the job and close the lid. On battery, run `keepawake` in a second terminal window first. Check that `pmset -g | grep SleepDisabled` prints `1` before you walk away.
+
+[How to keep Claude Code running with your laptop closed](docs/claude-code-laptop-closed.md) compares every way, with what to set for a night run and what "Your computer went to sleep mid-response" means.
 
 ## Keep a long agent run awake
 
